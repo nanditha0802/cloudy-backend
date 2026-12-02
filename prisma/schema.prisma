@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  mfaEnabled   Boolean  @default(true)
+  storageQuota BigInt   @default(10737418240)
+  storageUsed  BigInt   @default(0)
+  createdAt    DateTime @default(now())
+
+  files      File[]
+  sharesSent Share[] @relation("SharedBy")
+  sharesRcvd Share[] @relation("SharedWith")
+}
+
+model File {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  mimeType   String
+  size       BigInt
+  category   String
+  storageKey String
+  url        String
+  createdAt  DateTime @default(now())
+
+  shares Share[]
+
+  @@index([userId])
+}
+
+model Share {
+  id              String   @id @default(uuid())
+  fileId          String
+  file            File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  sharedById      String
+  sharedBy        User     @relation("SharedBy", fields: [sharedById], references: [id], onDelete: Cascade)
+  sharedWithEmail String
+  sharedWithId    String?
+  sharedWith      User?    @relation("SharedWith", fields: [sharedWithId], references: [id], onDelete: SetNull)
+  permission      String
+  createdAt       DateTime @default(now())
+
+  @@index([sharedWithEmail])
+}
+
+model OtpCode {
+  id        String   @id @default(uuid())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
