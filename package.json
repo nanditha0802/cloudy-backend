@@ -15,6 +15,7 @@
   "dependencies": {
     "@deepgram/sdk": "^5.20.0",
     "@prisma/client": "^6.19.3",
+    "axios": "^1.22.0",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
     "cors": "^2.8.6",
