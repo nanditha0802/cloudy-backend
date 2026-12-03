@@ -29,7 +29,14 @@ app.use('/api/auth', authRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/shares', shareRoutes);
 
+// Health check route
 app.get('/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+
+// 👇 NEW: Homepage route to prevent the "Not found" error
+app.get('/', (req, res) => {
+  res.send('🚀 Cloudy Backend is live and running properly!');
+});
+// 👆 END NEW ROUTE
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
