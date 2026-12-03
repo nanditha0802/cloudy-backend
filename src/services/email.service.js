@@ -10,7 +10,7 @@ async function sendOtpEmail(to, otp) {
     await axios.post('https://api.brevo.com/v3/smtp/email', {
       sender: { 
         name: 'CloudFS', 
-        email: 'your-verified-email@gmail.com' // <-- Change this to the email you used for Brevo
+        email: 'acharayananiditha669@gmail.com' // <-- YOUR VERIFIED BREVO EMAIL
       },
       to: [{ email: to }],
       subject: 'Your CloudFS verification code',
