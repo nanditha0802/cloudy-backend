@@ -19,11 +19,9 @@ async function register(req, res, next) {
   try {
     const { name, email, password } = registerSchema.parse(req.body);
     
-    // Check if user exists
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return res.status(409).json({ error: 'Email already registered' });
 
-    // Hash password and create user
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({ data: { name, email, passwordHash } });
 
@@ -32,7 +30,6 @@ async function register(req, res, next) {
       user: { id: user.id, name: user.name, email: user.email },
     });
   } catch (err) {
-    // FIXED: Changed err.errors to err.issues
     if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
     next(err);
   }
@@ -55,7 +52,6 @@ async function login(req, res, next) {
     const token = signToken({ id: user.id });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
   } catch (err) {
-    // FIXED: Changed err.errors to err.issues
     if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
     next(err);
   }
@@ -73,7 +69,6 @@ async function verifyLoginOtp(req, res, next) {
     const token = signToken({ id: user.id });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
   } catch (err) {
-    // FIXED: Changed err.errors to err.issues
     if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
     next(err);
   }
