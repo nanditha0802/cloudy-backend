@@ -17,7 +17,7 @@ const shareRoutes = require('./src/routes/share.routes');
 
 const app = express();
 
-// 👇 THIS IS THE FIX FOR THE RENDER PROXY ERROR
+// FIX FOR RENDER PROXY ERROR
 app.set('trust proxy', 1);
 
 app.use(helmet());
@@ -69,7 +69,8 @@ wss.on('connection', async (ws) => {
     ws.on('close', () => {
         console.log('🔌 Client disconnected');
         if (deepgramConnection) {
-            deepgramConnection.finish();
+            // FIX: Changed .finish() to .close() because .finish() does not exist
+            deepgramConnection.close();
         }
     });
 });
