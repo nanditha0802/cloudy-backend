@@ -36,10 +36,9 @@ async function createTranscriptionSession(onTranscript) {
         console.log("❌ Deepgram connection closed.");
     });
 
-    // v5 requires this to actually start the connection
-    connection.connect();
-    await connection.waitForOpen();
-
+    // Do NOT use connect() or waitForOpen() here. 
+    // The SDK handles the connection automatically.
+    
     return connection;
 }
 
