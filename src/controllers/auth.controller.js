@@ -4,21 +4,23 @@ const prisma = require('../config/db');
 const { signToken } = require('../utils/jwt');
 const { createAndSendOtp, verifyOtp } = require('../services/otp.service');
 
+const emailField = z.string().trim().toLowerCase().email();
+
 const registerSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
+  name: z.string().trim().min(2),
+  email: emailField,
   password: z.string().min(6),
 });
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: emailField,
   password: z.string().min(1),
 });
 
 async function register(req, res, next) {
   try {
     const { name, email, password } = registerSchema.parse(req.body);
-    
+
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return res.status(409).json({ error: 'Email already registered' });
 
@@ -39,10 +41,16 @@ async function login(req, res, next) {
   try {
     const { email, password } = loginSchema.parse(req.body);
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+    if (!user) {
+      console.log(`[AUTH] Login failed: no user found for ${email}`);
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
 
     const ok = await bcrypt.compare(password, user.passwordHash);
-    if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
+    if (!ok) {
+      console.log(`[AUTH] Login failed: wrong password for ${email}`);
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
 
     if (user.mfaEnabled) {
       await createAndSendOtp(email);
@@ -59,7 +67,7 @@ async function login(req, res, next) {
 
 async function verifyLoginOtp(req, res, next) {
   try {
-    const schema = z.object({ email: z.string().email(), otp: z.string().length(6) });
+    const schema = z.object({ email: emailField, otp: z.string().trim().length(6) });
     const { email, otp } = schema.parse(req.body);
 
     const ok = await verifyOtp(email, otp);
@@ -74,19 +82,36 @@ async function verifyLoginOtp(req, res, next) {
   }
 }
 
+async function resendOtp(req, res, next) {
+  try {
+    const schema = z.object({ email: emailField });
+    const { email } = schema.parse(req.body);
+
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) return res.status(404).json({ error: 'Account not found' });
+    if (!user.mfaEnabled) return res.status(400).json({ error: 'MFA is not enabled for this account' });
+
+    await createAndSendOtp(email);
+    res.json({ message: 'OTP resent successfully' });
+  } catch (err) {
+    if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
+    next(err);
+  }
+}
+
 async function me(req, res) {
   const { id, name, email, storageQuota, storageUsed, createdAt, mfaEnabled } = req.user;
   res.json({
     user: {
-      id, 
-      name, 
+      id,
+      name,
       email,
       storageQuota: Number(storageQuota),
       storageUsed: Number(storageUsed),
       createdAt,
-      mfaEnabled
+      mfaEnabled,
     },
   });
 }
 
-module.exports = { register, login, verifyLoginOtp, me };
+module.exports = { register, login, verifyLoginOtp, resendOtp, me };

@@ -6,6 +6,7 @@ router.use(requireAuth);
 
 router.post('/', ctrl.createShare);
 router.get('/received', ctrl.receivedShares);
+router.get('/sent', ctrl.sentShares);
 router.delete('/:id', ctrl.deleteShare);
 
 module.exports = router;

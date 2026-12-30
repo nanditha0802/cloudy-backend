@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Cloud File Storage</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { min-height: 100vh; background: linear-gradient(-45deg, #0c4a6e, #0369a1, #0ea5e9, #38bdf8); background-size: 400% 400%; animation: gradientShift 15s ease infinite; }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .dashboard { display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: rgba(12, 74, 110, 0.85); backdrop-filter: blur(15px); color: #fff; padding: 25px 0; position: fixed; top: 0; bottom: 0; left: 0; border-right: 1px solid rgba(255, 255, 255, 0.15); }
+        .sidebar .brand { text-align: center; font-size: 19px; font-weight: 700; padding: 0 0 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+        .sidebar .brand i { color: #38bdf8; font-size: 26px; margin-right: 6px; }
+        .sidebar ul { list-style: none; margin-top: 20px; }
+        .sidebar ul li a { display: flex; align-items: center; gap: 12px; padding: 13px 22px; color: #cbd5e1; text-decoration: none; font-size: 15px; border-left: 4px solid transparent; transition: all 0.3s ease; }
+        .sidebar ul li a:hover, .sidebar ul li a.active { background: rgba(56, 189, 248, 0.2); color: #fff; border-left-color: #38bdf8; }
+        .sidebar ul li a i { width: 20px; text-align: center; }
+        .main-content { margin-left: 230px; flex: 1; padding: 25px 30px; width: calc(100% - 230px); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 14px 22px; border-radius: 14px; box-shadow: 0 8px 25px rgba(12, 74, 110, 0.25); margin-bottom: 22px; gap: 15px; }
+        .topbar .search-bar { flex: 1; max-width: 400px; }
+        .topbar .search-bar input { width: 100%; padding: 10px 16px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px; font-size: 14px; background: rgba(255, 255, 255, 0.15); color: #fff; outline: none; }
+        .topbar .search-bar input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .topbar .user-menu { display: flex; align-items: center; gap: 15px; color: #fff; }
+        .topbar .user-menu span i { color: #38bdf8; margin-right: 4px; }
+        .topbar .user-menu button { padding: 8px 16px; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .page-title { color: #fff; font-size: 24px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+        .page-title i { color: #7dd3fc; }
+        .settings-card { background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 28px; border-radius: 14px; box-shadow: 0 8px 25px rgba(12, 74, 110, 0.25); color: #fff; margin-bottom: 22px; }
+        .settings-card h3 { font-size: 17px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+        .settings-card h3 i { color: #38bdf8; font-size: 18px; }
+        .profile-header { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+        .profile-avatar { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, #0ea5e9, #0369a1); display: flex; justify-content: center; align-items: center; font-size: 28px; font-weight: 700; color: #fff; box-shadow: 0 8px 20px rgba(14, 165, 233, 0.5); flex-shrink: 0; }
+        .profile-header .profile-info h4 { font-size: 18px; margin-bottom: 4px; }
+        .profile-header .profile-info p { font-size: 13px; color: #cbd5e1; }
+        .field-row { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 14px; }
+        .field-row:last-child { border-bottom: none; }
+        .field-row .label { color: #bae6fd; font-weight: 500; }
+        .field-row .value { color: #fff; }
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+        .toggle-row:last-of-type { border-bottom: none; }
+        .toggle-row .toggle-info { display: flex; align-items: center; gap: 14px; }
+        .toggle-row .toggle-info i { width: 40px; height: 40px; border-radius: 10px; background: rgba(56, 189, 248, 0.15); color: #7dd3fc; display: flex; justify-content: center; align-items: center; font-size: 16px; }
+        .toggle-row .toggle-info div h4 { font-size: 14px; margin-bottom: 3px; }
+        .toggle-row .toggle-info div p { font-size: 12px; color: #cbd5e1; }
+        .switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255, 255, 255, 0.25); transition: 0.4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.4s; border-radius: 50%; }
+        .switch input:checked + .slider { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+        .switch input:checked + .slider:before { transform: translateX(22px); }
+        .btn-secondary { margin-top: 18px; padding: 11px 22px; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-secondary:hover { background: rgba(56, 189, 248, 0.25); border-color: #38bdf8; }
+        .storage-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; }
+        .storage-info .used { color: #fff; font-weight: 600; }
+        .storage-info .total { color: #cbd5e1; }
+        .progress-bar { width: 100%; height: 14px; background: rgba(255, 255, 255, 0.15); border-radius: 10px; overflow: hidden; margin-bottom: 22px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #38bdf8); border-radius: 10px; transition: width 1s ease; }
+        .storage-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-top: 18px; }
+        .storage-item { background: rgba(255, 255, 255, 0.08); padding: 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: center; gap: 12px; }
+        .storage-item .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+        .storage-item .dot.docs   { background: #38bdf8; }
+        .storage-item .dot.images { background: #10b981; }
+        .storage-item .dot.videos { background: #a855f7; }
+        .storage-item .dot.other  { background: #f97316; }
+        .storage-item .text p { font-size: 11px; color: #cbd5e1; margin-bottom: 2px; }
+        .storage-item .text h5 { font-size: 14px; color: #fff; }
+        .btn-primary { padding: 14px 30px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #0ea5e9, #0369a1); cursor: pointer; transition: all 0.4s ease; box-shadow: 0 8px 22px rgba(14, 165, 233, 0.5); display: inline-flex; align-items: center; gap: 10px; }
+        .btn-primary:hover { transform: translateY(-3px); }
+        .toast { position: fixed; bottom: 30px; right: 30px; background: rgba(16, 185, 129, 0.95); color: #fff; padding: 14px 22px; border-radius: 10px; font-size: 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5); opacity: 0; transform: translateY(20px); transition: all 0.4s ease; pointer-events: none; z-index: 1000; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        @media (max-width: 768px) {
+            .sidebar { width: 65px; }
+            .sidebar .brand span, .sidebar ul li a span { display: none; }
+            .sidebar ul li a { justify-content: center; padding: 15px 0; }
+            .main-content { margin-left: 65px; padding: 15px; width: calc(100% - 65px); }
+            .profile-header { flex-direction: column; text-align: center; }
+            .field-row { grid-template-columns: 1fr; gap: 4px; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="brand"><i class="fas fa-cloud"></i> <span>Cloudy</span></div>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="myfiles.html"><i class="fas fa-folder"></i> <span>My Files</span></a></li>
+            <li><a href="upload.html"><i class="fas fa-upload"></i> <span>Upload</span></a></li>
+            <li><a href="shared.html"><i class="fas fa-share-alt"></i> <span>Shared Files</span></a></li>
+            <li><a href="share.html"><i class="fas fa-paper-plane"></i> <span>Share a File</span></a></li>
+            <li><a href="voice.html"><i class="fas fa-microphone"></i> <span>Voice Search</span></a></li>
+            <li><a href="settings.html" class="active"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div class="search-bar">
+                <input type="text" placeholder="Search files... (press Enter)" onkeypress="if(event.key==='Enter' && this.value.trim()) window.location.href='myfiles.html?search=' + encodeURIComponent(this.value.trim())">
+            </div>
+            <div class="user-menu">
+                <span><i class="fas fa-user-circle"></i> <span id="userNameTop">User</span></span>
+                <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <h2 class="page-title"><i class="fas fa-cog"></i> Settings</h2>
+
+        <div class="settings-card">
+            <h3><i class="fas fa-user-circle"></i> Profile Information</h3>
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">U</div>
+                <div class="profile-info">
+                    <h4 id="profileName">Loading...</h4>
+                    <p id="profileEmail">Loading...</p>
+                </div>
+            </div>
+            <div class="field-row"><span class="label">Full Name</span><span class="value" id="fullName">Loading...</span></div>
+            <div class="field-row"><span class="label">Email Address</span><span class="value" id="emailValue">Loading...</span></div>
+            <div class="field-row"><span class="label">Role</span><span class="value">User</span></div>
+            <div class="field-row"><span class="label">Member Since</span><span class="value" id="memberSince">Loading...</span></div>
+        </div>
+
+        <div class="settings-card">
+            <h3><i class="fas fa-shield-alt"></i> Security</h3>
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div>
+                        <h4>Multi-Factor Authentication</h4>
+                        <p>Extra security with email OTP verification</p>
+                    </div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="mfaToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <button class="btn-secondary" onclick="changePassword()">
+                <i class="fas fa-key"></i> Change Password
+            </button>
+        </div>
+
+        <div class="settings-card">
+            <h3><i class="fas fa-database"></i> Storage Usage</h3>
+            <div class="storage-info">
+                <span class="used" id="storageUsedText">Loading...</span>
+                <span class="total" id="storageTotalText">of 10 GB</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="storageProgress" style="width: 0%;"></div>
+            </div>
+            <div class="storage-breakdown">
+                <div class="storage-item"><span class="dot docs"></span><div class="text"><p>Documents</p><h5 id="docsSize">0 MB</h5></div></div>
+                <div class="storage-item"><span class="dot images"></span><div class="text"><p>Images</p><h5 id="imagesSize">0 MB</h5></div></div>
+                <div class="storage-item"><span class="dot videos"></span><div class="text"><p>Videos</p><h5 id="videosSize">0 MB</h5></div></div>
+                <div class="storage-item"><span class="dot other"></span><div class="text"><p>Other</p><h5 id="otherSize">0 MB</h5></div></div>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="saveSettings()">
+            <i class="fas fa-save"></i> Save Changes
+        </button>
+    </main>
+</div>
+
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastText">Settings saved!</span>
+</div>
+
+<script>
+    function logout() {
+        localStorage.removeItem("token");
+        sessionStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toastText").textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function formatSize(bytes) {
+        if (!bytes || bytes === 0) return "0 MB";
+        const kb = bytes / 1024, mb = kb / 1024, gb = mb / 1024;
+        if (gb >= 1) return gb.toFixed(2) + " GB";
+        if (mb >= 1) return mb.toFixed(2) + " MB";
+        return kb.toFixed(1) + " KB";
+    }
+
+    async function loadSettingsData() {
+        const token = localStorage.getItem("token");
+        if (!token) return window.location.href = "index.html";
+
+        try {
+            const userRes = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } });
+            if (userRes.status === 401) return logout();
+            if (userRes.ok) {
+                const { user } = await userRes.json();
+                document.getElementById("userNameTop").textContent = user.name;
+                document.getElementById("profileName").textContent = user.name;
+                document.getElementById("profileEmail").textContent = user.email;
+                document.getElementById("fullName").textContent = user.name;
+                document.getElementById("emailValue").textContent = user.email;
+                document.getElementById("profileAvatar").textContent = user.name.charAt(0).toUpperCase();
+                document.getElementById("memberSince").textContent = new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+                document.getElementById("mfaToggle").checked = user.mfaEnabled;
+            }
+
+            const statsRes = await fetch('/api/files/storage', { headers: { 'Authorization': `Bearer ${token}` } });
+            if (statsRes.status === 401) return logout();
+            if (statsRes.ok) {
+                const stats = await statsRes.json();
+                const totalBytes = stats.used || 0;
+                const quotaBytes = stats.quota || (10 * 1024 * 1024 * 1024);
+
+                document.getElementById("storageUsedText").textContent = formatSize(totalBytes) + " used";
+                document.getElementById("storageTotalText").textContent = "of " + formatSize(quotaBytes);
+                const percent = Math.min(100, (totalBytes / quotaBytes) * 100);
+                document.getElementById("storageProgress").style.width = percent.toFixed(1) + "%";
+
+                const b = stats.breakdown || {};
+                document.getElementById("docsSize").textContent = formatSize(b.Document || 0);
+                document.getElementById("imagesSize").textContent = formatSize(b.Image || 0);
+                document.getElementById("videosSize").textContent = formatSize(b.Video || 0);
+                document.getElementById("otherSize").textContent = formatSize((b.Audio || 0) + (b.Other || 0));
+            }
+        } catch (error) {
+            console.error("Error loading settings:", error);
+        }
+    }
+
+    async function saveSettings() {
+        const token = localStorage.getItem("token");
+        const mfa = document.getElementById("mfaToggle").checked;
+        try {
+            const response = await fetch('/api/users/me', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ mfaEnabled: mfa })
+            });
+            if (response.status === 401) return logout();
+            if (!response.ok) throw new Error("Failed to update settings");
+            showToast("Settings saved! MFA is now " + (mfa ? "ON" : "OFF"));
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function changePassword() {
+        const currentPassword = prompt("Enter your current password:");
+        if (!currentPassword) return;
+        const newPassword = prompt("Enter your new password (min 6 characters):");
+        if (!newPassword) return;
+        if (newPassword.length < 6) {
+            alert("New password must be at least 6 characters.");
+            return;
+        }
+
+        const token = localStorage.getItem("token");
+        try {
+            const response = await fetch('/api/users/change-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ currentPassword, newPassword })
+            });
+            if (response.status === 401) {
+                const err = await response.json();
+                throw new Error(err.error || 'Current password is incorrect');
+            }
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Failed to change password');
+            showToast("Password updated successfully!");
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadSettingsData);
+</script>
+</body>
+</html>

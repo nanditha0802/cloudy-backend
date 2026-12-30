@@ -29,7 +29,7 @@ async function createShare(req, res, next) {
 
     res.status(201).json({ share: { id: share.id } });
   } catch (err) {
-    if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors[0].message });
+    if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
     next(err);
   }
 }
@@ -37,7 +37,12 @@ async function createShare(req, res, next) {
 async function receivedShares(req, res, next) {
   try {
     const shares = await prisma.share.findMany({
-      where: { sharedWithId: req.user.id },
+      where: {
+        OR: [
+          { sharedWithId: req.user.id },
+          { sharedWithEmail: req.user.email },
+        ],
+      },
       include: {
         file: true,
         sharedBy: { select: { name: true, email: true } },
@@ -51,6 +56,36 @@ async function receivedShares(req, res, next) {
         permission: s.permission,
         createdAt: s.createdAt,
         sharedBy: s.sharedBy,
+        file: {
+          id: s.file.id,
+          name: s.file.name,
+          size: Number(s.file.size),
+          category: s.file.category,
+          url: s.file.url,
+        },
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function sentShares(req, res, next) {
+  try {
+    const shares = await prisma.share.findMany({
+      where: { sharedById: req.user.id },
+      include: {
+        file: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    res.json({
+      shares: shares.map((s) => ({
+        id: s.id,
+        sharedWithEmail: s.sharedWithEmail,
+        permission: s.permission,
+        createdAt: s.createdAt,
         file: {
           id: s.file.id,
           name: s.file.name,
@@ -79,4 +114,4 @@ async function deleteShare(req, res, next) {
   }
 }
 
-module.exports = { createShare, receivedShares, deleteShare };
+module.exports = { createShare, receivedShares, sentShares, deleteShare };

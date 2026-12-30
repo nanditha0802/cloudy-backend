@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Cloud File Storage</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #0c4a6e, #0369a1, #0ea5e9, #38bdf8);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
+        }
+        @keyframes gradientShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .bg-cloud {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 140px;
+            animation: floatCloud 25s linear infinite;
+            pointer-events: none;
+        }
+        .bg-cloud:nth-child(1) { top: 8%;  left: -10%; animation-duration: 28s; }
+        .bg-cloud:nth-child(2) { top: 55%; left: -20%; font-size: 90px;  animation-duration: 32s; animation-delay: 3s; }
+        .bg-cloud:nth-child(3) { top: 25%; right: -10%; font-size: 170px; animation-duration: 30s; animation-delay: 5s; }
+        .bg-cloud:nth-child(4) { bottom: 8%; right: -15%; font-size: 110px; animation-duration: 26s; animation-delay: 2s; }
+        @keyframes floatCloud {
+            0%   { transform: translateX(0) translateY(0); }
+            50%  { transform: translateX(40px) translateY(-25px); }
+            100% { transform: translateX(0) translateY(0); }
+        }
+        .auth-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 440px;
+            padding: 45px 40px 35px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 25px 50px rgba(12, 74, 110, 0.35);
+            text-align: center;
+            animation: cardFadeIn 0.9s ease-out;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #0369a1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 36px;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.5);
+            animation: bounce 3s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+        .auth-card h1 { font-size: 18px; color: #fff; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .auth-card h2 { font-size: 24px; color: #fff; margin: 16px 0 22px; font-weight: 700; position: relative; display: inline-block; }
+        .auth-card h2::after {
+            content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+            width: 55px; height: 3px; background: linear-gradient(90deg, #38bdf8, #22d3ee);
+            border-radius: 3px; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+        }
+        .form-group { position: relative; margin-bottom: 16px; text-align: left; }
+        .form-group label { display: block; font-size: 13px; color: #e0f2fe; margin-bottom: 7px; font-weight: 500; letter-spacing: 0.3px; }
+        .form-group input {
+            width: 100%; padding: 13px 44px; border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px; font-size: 14px; background: rgba(255, 255, 255, 0.12);
+            color: #fff; outline: none; transition: all 0.3s ease;
+        }
+        .form-group input::placeholder { color: rgba(255, 255, 255, 0.5); }
+        .form-group input:focus { border-color: #38bdf8; background: rgba(255, 255, 255, 0.22); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28); transform: translateY(-2px); }
+        .form-group .input-icon { position: absolute; left: 16px; top: 40px; color: rgba(255, 255, 255, 0.6); font-size: 15px; }
+        .toggle-password { position: absolute; right: 16px; top: 40px; cursor: pointer; color: rgba(255, 255, 255, 0.7); transition: color 0.3s; }
+        .toggle-password:hover { color: #38bdf8; }
+        .strength-bar { height: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); margin-top: 8px; overflow: hidden; }
+        .strength-bar .fill { height: 100%; width: 0%; border-radius: 3px; transition: all 0.4s ease; }
+        .strength-text { font-size: 11px; color: #cbd5e1; margin-top: 5px; text-align: left; }
+        .terms { display: flex; align-items: flex-start; gap: 8px; text-align: left; font-size: 12px; color: #e0f2fe; margin: 6px 0 18px; line-height: 1.5; }
+        .terms input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0ea5e9; cursor: pointer; margin-top: 2px; flex-shrink: 0; }
+        .terms a { color: #7dd3fc; text-decoration: none; }
+        .terms a:hover { text-decoration: underline; }
+        .btn-primary {
+            width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+            color: #fff; background: linear-gradient(135deg, #0ea5e9, #0369a1); cursor: pointer;
+            transition: all 0.4s ease; box-shadow: 0 8px 22px rgba(14, 165, 233, 0.5);
+        }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 32px rgba(14, 165, 233, 0.65); }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+        .divider { display: flex; align-items: center; margin: 20px 0; color: rgba(255, 255, 255, 0.5); font-size: 12px; letter-spacing: 1px; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.2); }
+        .divider span { padding: 0 12px; }
+        .login-text { font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+        .login-text a { color: #7dd3fc; font-weight: 600; text-decoration: none; }
+        .success-msg {
+            display: none; margin-top: 18px; padding: 12px 16px; background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; color: #86efac;
+            font-size: 13px; align-items: center; gap: 8px; text-align: left;
+        }
+        .success-msg.show { display: flex; }
+        .success-msg i { font-size: 16px; color: #4ade80; flex-shrink: 0; }
+        @media (max-width: 480px) {
+            .auth-card { padding: 35px 22px 28px; }
+            .logo-circle { width: 65px; height: 65px; font-size: 28px; }
+            .auth-card h2 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <i class="fas fa-cloud bg-cloud"></i>
+    <i class="fas fa-cloud bg-cloud"></i>
+    <i class="fas fa-cloud bg-cloud"></i>
+    <i class="fas fa-cloud bg-cloud"></i>
+
+    <div class="auth-card">
+        <div class="logo-circle"><i class="fas fa-cloud"></i></div>
+        <h1>Cloud File Storage System</h1>
+        <h2>Create Account</h2>
+
+        <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" id="name" placeholder="Enter your full name" required minlength="2">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <i class="fas fa-envelope input-icon"></i>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="password" placeholder="Create a password" required oninput="checkStrength()">
+                <i class="fas fa-eye toggle-password" onclick="togglePassword('password')"></i>
+                <div class="strength-bar"><div class="fill" id="strengthFill"></div></div>
+                <div class="strength-text" id="strengthText">Use 6+ characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm">Confirm Password</label>
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="confirm" placeholder="Re-enter password" required>
+                <i class="fas fa-eye toggle-password" onclick="togglePassword('confirm')"></i>
+            </div>
+
+            <label class="terms">
+                <input type="checkbox" id="terms" required>
+                <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+            </label>
+
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="success-msg" id="successMsg">
+            <i class="fas fa-check-circle"></i>
+            <span id="successText">Account created successfully!</span>
+        </div>
+
+        <div class="divider"><span>OR</span></div>
+
+        <p class="login-text">
+            Already have an account?
+            <a href="index.html">Login</a>
+        </p>
+    </div>
+
+    <script>
+        function togglePassword(id) {
+            const input = document.getElementById(id);
+            input.type = input.type === "password" ? "text" : "password";
+        }
+
+        function checkStrength() {
+            const password = document.getElementById("password").value;
+            const fill = document.getElementById("strengthFill");
+            const text = document.getElementById("strengthText");
+
+            let strength = 0;
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            let color = "#ef4444", label = "Weak";
+            if (strength >= 2) { color = "#f97316"; label = "Fair"; }
+            if (strength >= 3) { color = "#eab308"; label = "Good"; }
+            if (strength >= 4) { color = "#10b981"; label = "Strong"; }
+            if (strength >= 5) { color = "#059669"; label = "Very Strong"; }
+
+            fill.style.width = (strength * 20) + "%";
+            fill.style.background = color;
+            text.textContent = password.length === 0 ? "Use 6+ characters" : label;
+            text.style.color = password.length === 0 ? "#cbd5e1" : color;
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirm = document.getElementById("confirm").value;
+            const btn = document.querySelector(".btn-primary");
+
+            if (password !== confirm) {
+                alert("Passwords do not match. Please try again.");
+                return;
+            }
+            if (password.length < 6) {
+                alert("Password must be at least 6 characters.");
+                return;
+            }
+
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Registration failed');
+
+                const msg = document.getElementById("successMsg");
+                const text = document.getElementById("successText");
+                text.textContent = `Welcome, ${name}! Redirecting to login...`;
+                msg.classList.add("show");
+
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 1500);
+
+            } catch (error) {
+                alert(error.message);
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+    </script>
+</body>
+</html>

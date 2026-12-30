@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share File - Cloud File Storage</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { min-height: 100vh; background: linear-gradient(-45deg, #0c4a6e, #0369a1, #0ea5e9, #38bdf8); background-size: 400% 400%; animation: gradientShift 15s ease infinite; }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .dashboard { display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: rgba(12, 74, 110, 0.85); backdrop-filter: blur(15px); color: #fff; padding: 25px 0; position: fixed; top: 0; bottom: 0; left: 0; border-right: 1px solid rgba(255, 255, 255, 0.15); }
+        .sidebar .brand { text-align: center; font-size: 19px; font-weight: 700; padding: 0 0 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); letter-spacing: 0.5px; }
+        .sidebar .brand i { color: #38bdf8; font-size: 26px; margin-right: 6px; }
+        .sidebar ul { list-style: none; margin-top: 20px; }
+        .sidebar ul li a { display: flex; align-items: center; gap: 12px; padding: 13px 22px; color: #cbd5e1; text-decoration: none; font-size: 15px; transition: all 0.3s ease; border-left: 4px solid transparent; }
+        .sidebar ul li a:hover, .sidebar ul li a.active { background: rgba(56, 189, 248, 0.15); color: #fff; border-left-color: #38bdf8; }
+        .sidebar ul li a i { width: 20px; text-align: center; }
+        .main-content { margin-left: 230px; flex: 1; padding: 25px 30px; width: calc(100% - 230px); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 14px 22px; border-radius: 14px; box-shadow: 0 8px 25px rgba(12, 74, 110, 0.25); margin-bottom: 22px; gap: 15px; }
+        .topbar .search-bar { flex: 1; max-width: 400px; }
+        .topbar .search-bar input { width: 100%; padding: 10px 16px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px; font-size: 14px; background: rgba(255, 255, 255, 0.15); color: #fff; outline: none; }
+        .topbar .search-bar input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .topbar .user-menu { display: flex; align-items: center; gap: 15px; color: #fff; }
+        .topbar .user-menu span i { color: #38bdf8; margin-right: 4px; }
+        .topbar .user-menu button { padding: 8px 16px; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .page-title { color: #fff; font-size: 24px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+        .page-title i { color: #7dd3fc; }
+        .share-card { background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 32px 30px; border-radius: 14px; box-shadow: 0 8px 25px rgba(12, 74, 110, 0.25); color: #fff; max-width: 700px; margin-bottom: 22px; }
+        .form-group { margin-bottom: 22px; }
+        .form-group label { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 8px; color: #e0f2fe; font-weight: 500; }
+        .form-group label i { color: #38bdf8; font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 13px 16px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px; font-size: 14px; background: rgba(255, 255, 255, 0.12); color: #fff; outline: none; transition: all 0.3s ease; }
+        .form-group input::placeholder { color: rgba(255, 255, 255, 0.5); }
+        .form-group select option { color: #333; background: #fff; }
+        .form-group input:focus, .form-group select:focus { border-color: #38bdf8; background: rgba(255, 255, 255, 0.22); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25); }
+        .permission-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .permission-option { position: relative; }
+        .permission-option input[type="radio"] { position: absolute; opacity: 0; cursor: pointer; }
+        .permission-option label { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 12px; cursor: pointer; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.08); color: #e0f2fe; font-size: 14px; font-weight: 500; text-align: center; }
+        .permission-option label i { font-size: 22px; color: #7dd3fc; }
+        .permission-option label small { font-size: 11px; color: #cbd5e1; font-weight: 400; }
+        .permission-option input[type="radio"]:checked + label { border-color: #38bdf8; background: rgba(56, 189, 248, 0.18); color: #fff; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
+        .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #0ea5e9, #0369a1); cursor: pointer; transition: all 0.4s ease; box-shadow: 0 8px 22px rgba(14, 165, 233, 0.5); display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 12px; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 32px rgba(14, 165, 233, 0.65); }
+        .success-msg { display: none; margin-top: 20px; padding: 14px 18px; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; color: #86efac; font-size: 14px; align-items: center; gap: 10px; }
+        .success-msg.show { display: flex; }
+        .table-container { background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 22px; border-radius: 14px; color: #fff; overflow-x: auto; max-width: 700px; }
+        .table-container h3 { margin-bottom: 14px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        table th { text-align: left; padding: 10px 12px; font-size: 12px; color: #bae6fd; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.15); }
+        table td { padding: 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .btn-revoke { padding: 5px 10px; background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .btn-revoke:hover { background: #ef4444; color: #fff; }
+        @media (max-width: 768px) {
+            .sidebar { width: 65px; }
+            .sidebar .brand span, .sidebar ul li a span { display: none; }
+            .sidebar ul li a { justify-content: center; padding: 15px 0; }
+            .main-content { margin-left: 65px; padding: 15px; width: calc(100% - 65px); }
+            .permission-group { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="brand"><i class="fas fa-cloud"></i> <span>Cloudy</span></div>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="myfiles.html"><i class="fas fa-folder"></i> <span>My Files</span></a></li>
+            <li><a href="upload.html"><i class="fas fa-upload"></i> <span>Upload</span></a></li>
+            <li><a href="shared.html"><i class="fas fa-share-alt"></i> <span>Shared Files</span></a></li>
+            <li><a href="share.html" class="active"><i class="fas fa-paper-plane"></i> <span>Share a File</span></a></li>
+            <li><a href="voice.html"><i class="fas fa-microphone"></i> <span>Voice Search</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div class="search-bar">
+                <input type="text" placeholder="Search files... (press Enter)" onkeypress="if(event.key==='Enter' && this.value.trim()) window.location.href='myfiles.html?search=' + encodeURIComponent(this.value.trim())">
+            </div>
+            <div class="user-menu">
+                <span><i class="fas fa-user-circle"></i> <span id="userNameTop">User</span></span>
+                <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <h2 class="page-title"><i class="fas fa-share-alt"></i> Share File</h2>
+
+        <div class="share-card">
+            <form onsubmit="handleShare(event)">
+                <div class="form-group">
+                    <label for="fileSelect"><i class="fas fa-file"></i> Select File</label>
+                    <select id="fileSelect" required>
+                        <option value="">-- Loading your files... --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="shareWith"><i class="fas fa-envelope"></i> Share With (Email Address)</label>
+                    <input type="email" id="shareWith" placeholder="Enter recipient's email" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Permission Level</label>
+                    <div class="permission-group">
+                        <div class="permission-option">
+                            <input type="radio" name="permission" id="viewOnly" value="view" checked>
+                            <label for="viewOnly">
+                                <i class="fas fa-eye"></i> View Only
+                                <small>Can only preview file</small>
+                            </label>
+                        </div>
+                        <div class="permission-option">
+                            <input type="radio" name="permission" id="download" value="download">
+                            <label for="download">
+                                <i class="fas fa-download"></i> Download
+                                <small>Can preview and download</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Share File
+                </button>
+            </form>
+
+            <div class="success-msg" id="successMsg">
+                <i class="fas fa-check-circle"></i>
+                <span id="successText">File shared successfully!</span>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h3><i class="fas fa-paper-plane" style="color:#38bdf8;"></i> Files You Shared</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Shared With</th>
+                        <th>Permission</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="sentSharesBody">
+                    <tr><td colspan="4" style="text-align:center; color:#cbd5e1;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    function logout() {
+        localStorage.removeItem("token");
+        sessionStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    async function handleShare(e) {
+        e.preventDefault();
+        const fileId = document.getElementById("fileSelect").value;
+        const recipient = document.getElementById("shareWith").value.trim();
+        const permission = document.querySelector('input[name="permission"]:checked').value;
+        const token = localStorage.getItem("token");
+
+        try {
+            const response = await fetch('/api/shares', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ fileId, email: recipient, permission })
+            });
+
+            if (response.status === 401) return logout();
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Failed to share');
+
+            const msg = document.getElementById("successMsg");
+            document.getElementById("successText").textContent = `File shared successfully with ${recipient}`;
+            msg.classList.add("show");
+            setTimeout(() => msg.classList.remove("show"), 4000);
+            e.target.reset();
+            loadSentShares();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function loadSentShares() {
+        const token = localStorage.getItem("token");
+        try {
+            const response = await fetch('/api/shares/sent', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.status === 401) return logout();
+            if (!response.ok) return;
+            const data = await response.json();
+            const tbody = document.getElementById("sentSharesBody");
+            const shares = data.shares || [];
+            if (shares.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#cbd5e1;">You have not shared any files yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = shares.map(s => `
+                <tr>
+                    <td>${escapeHtml(s.file.name)}</td>
+                    <td>${escapeHtml(s.sharedWithEmail)}</td>
+                    <td>${s.permission === 'download' ? 'Download' : 'View Only'}</td>
+                    <td><button class="btn-revoke" onclick="revokeShare('${s.id}')">Revoke</button></td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function revokeShare(id) {
+        if (!confirm("Revoke access to this shared file?")) return;
+        const token = localStorage.getItem("token");
+        try {
+            const res = await fetch(`/api/shares/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.status === 401) return logout();
+            if (!res.ok) throw new Error('Failed to revoke share');
+            loadSentShares();
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        const token = localStorage.getItem("token");
+        if (!token) return window.location.href = "index.html";
+        document.getElementById("userNameTop").textContent = sessionStorage.getItem("userName") || "User";
+
+        try {
+            const response = await fetch('/api/files', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.status === 401) return logout();
+            const data = await response.json();
+            const select = document.getElementById("fileSelect");
+
+            const files = data.files || [];
+            if (files.length === 0) {
+                select.innerHTML = '<option value="">-- No files uploaded yet --</option>';
+            } else {
+                select.innerHTML = '<option value="">-- Choose a file to share --</option>';
+                files.forEach(file => {
+                    const option = document.createElement("option");
+                    option.value = file.id;
+                    option.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    select.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error("Error loading files for share:", error);
+        }
+
+        loadSentShares();
+    });
+</script>
+</body>
+</html>

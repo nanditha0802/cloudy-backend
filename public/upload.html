@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload File - Cloud File Storage</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { min-height: 100vh; background: linear-gradient(-45deg, #0c4a6e, #0369a1, #0ea5e9, #38bdf8); background-size: 400% 400%; animation: gradientShift 15s ease infinite; }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .dashboard { display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: rgba(12, 74, 110, 0.85); backdrop-filter: blur(15px); color: #fff; padding: 25px 0; position: fixed; top: 0; bottom: 0; left: 0; border-right: 1px solid rgba(255, 255, 255, 0.15); }
+        .sidebar .brand { text-align: center; font-size: 19px; font-weight: 700; padding: 0 0 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); letter-spacing: 0.5px; }
+        .sidebar .brand i { color: #38bdf8; font-size: 26px; margin-right: 6px; }
+        .sidebar ul { list-style: none; margin-top: 20px; }
+        .sidebar ul li a { display: flex; align-items: center; gap: 12px; padding: 13px 22px; color: #cbd5e1; text-decoration: none; font-size: 15px; transition: all 0.3s ease; border-left: 4px solid transparent; }
+        .sidebar ul li a:hover, .sidebar ul li a.active { background: rgba(56, 189, 248, 0.15); color: #fff; border-left-color: #38bdf8; }
+        .sidebar ul li a i { width: 20px; text-align: center; }
+        .main-content { margin-left: 230px; flex: 1; padding: 25px 30px; width: calc(100% - 230px); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 14px 22px; border-radius: 14px; box-shadow: 0 8px 25px rgba(12, 74, 110, 0.25); margin-bottom: 22px; gap: 15px; }
+        .topbar .search-bar { flex: 1; max-width: 400px; }
+        .topbar .search-bar input { width: 100%; padding: 10px 16px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px; font-size: 14px; background: rgba(255, 255, 255, 0.15); color: #fff; outline: none; }
+        .topbar .search-bar input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .topbar .user-menu { display: flex; align-items: center; gap: 15px; color: #fff; }
+        .topbar .user-menu span i { color: #38bdf8; margin-right: 4px; }
+        .topbar .user-menu button { padding: 8px 16px; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .page-title { color: #fff; font-size: 24px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+        .page-title i { color: #7dd3fc; }
+        .upload-card { background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 28px; border-radius: 14px; box-shadow: 0 8px 25px rgba(12, 74, 110, 0.25); margin-bottom: 22px; }
+        .upload-zone { border: 2px dashed rgba(255, 255, 255, 0.5); border-radius: 14px; padding: 45px 20px; text-align: center; cursor: pointer; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.06); }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.18); transform: scale(1.01); }
+        .upload-zone i { font-size: 55px; color: #38bdf8; margin-bottom: 15px; display: block; animation: bounceIcon 2s ease-in-out infinite; }
+        @keyframes bounceIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .upload-zone h3 { color: #fff; font-size: 18px; margin-bottom: 8px; }
+        .upload-zone p { color: #cbd5e1; font-size: 13px; }
+        .selected-file { display: none; justify-content: space-between; align-items: center; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); padding: 14px 18px; border-radius: 10px; margin-top: 18px; color: #fff; }
+        .selected-file .file-info { display: flex; align-items: center; gap: 12px; }
+        .selected-file .file-info i { color: #38bdf8; font-size: 22px; }
+        .selected-file .remove-file { color: #fca5a5; cursor: pointer; font-size: 18px; transition: transform 0.3s ease; }
+        .selected-file .remove-file:hover { transform: scale(1.2); color: #ef4444; }
+        .btn-primary { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #0ea5e9, #0369a1); cursor: pointer; transition: all 0.4s ease; box-shadow: 0 8px 22px rgba(14, 165, 233, 0.5); margin-top: 18px; }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 32px rgba(14, 165, 233, 0.65); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .ai-section { background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 28px; border-radius: 14px; box-shadow: 0 8px 25px rgba(12, 74, 110, 0.25); color: #fff; display: none; }
+        .ai-section.show { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .ai-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .ai-header .brain-icon { width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, #a855f7, #7c3aed); display: flex; justify-content: center; align-items: center; font-size: 24px; color: #fff; }
+        .ai-header h3 { font-size: 18px; }
+        .ai-header p { font-size: 13px; color: #cbd5e1; }
+        .ai-result { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); padding: 16px; border-radius: 10px; display: flex; align-items: center; gap: 14px; color: #fff; margin-top: 15px; }
+        .ai-result i { color: #4ade80; font-size: 24px; }
+        .ai-result strong { color: #86efac; }
+        @media (max-width: 768px) {
+            .sidebar { width: 65px; }
+            .sidebar .brand span, .sidebar ul li a span { display: none; }
+            .sidebar ul li a { justify-content: center; padding: 15px 0; }
+            .main-content { margin-left: 65px; padding: 15px; width: calc(100% - 65px); }
+            .topbar { flex-direction: column; gap: 12px; align-items: stretch; }
+            .topbar .search-bar { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="brand"><i class="fas fa-cloud"></i> <span>Cloudy</span></div>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="myfiles.html"><i class="fas fa-folder"></i> <span>My Files</span></a></li>
+            <li><a href="upload.html" class="active"><i class="fas fa-upload"></i> <span>Upload</span></a></li>
+            <li><a href="shared.html"><i class="fas fa-share-alt"></i> <span>Shared Files</span></a></li>
+            <li><a href="share.html"><i class="fas fa-paper-plane"></i> <span>Share a File</span></a></li>
+            <li><a href="voice.html"><i class="fas fa-microphone"></i> <span>Voice Search</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div class="search-bar">
+                <input type="text" placeholder="Search files... (press Enter)" onkeypress="if(event.key==='Enter' && this.value.trim()) window.location.href='myfiles.html?search=' + encodeURIComponent(this.value.trim())">
+            </div>
+            <div class="user-menu">
+                <span><i class="fas fa-user-circle"></i> <span id="userNameTop">User</span></span>
+                <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <h2 class="page-title"><i class="fas fa-cloud-upload-alt"></i> Upload File</h2>
+
+        <div class="upload-card">
+            <form onsubmit="handleUpload(event)">
+                <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Click to select or drag and drop</h3>
+                    <p>Supports PDF, DOCX, JPG, PNG, MP4, MP3 and more (max 50 MB)</p>
+                    <input type="file" id="fileInput" style="display:none;" onchange="showFileName()">
+                </div>
+
+                <div class="selected-file" id="selectedFile">
+                    <div class="file-info">
+                        <i class="fas fa-file"></i>
+                        <span id="fileName">No file selected</span>
+                    </div>
+                    <i class="fas fa-times remove-file" onclick="removeFile()"></i>
+                </div>
+
+                <button type="submit" class="btn-primary" id="uploadBtn" disabled>
+                    <i class="fas fa-upload"></i> Upload File
+                </button>
+            </form>
+        </div>
+
+        <div class="ai-section" id="aiSection">
+            <div class="ai-header">
+                <div class="brain-icon"><i class="fas fa-brain"></i></div>
+                <div>
+                    <h3>AI File Classification</h3>
+                    <p>File automatically categorized on upload</p>
+                </div>
+            </div>
+            <div class="ai-result">
+                <i class="fas fa-check-circle"></i>
+                <div>File classified as: <strong id="detectedCategory">Document</strong></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    let droppedFile = null;
+
+    function logout() {
+        localStorage.removeItem("token");
+        sessionStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (!localStorage.getItem("token")) return window.location.href = "index.html";
+        document.getElementById("userNameTop").textContent = sessionStorage.getItem("userName") || "User";
+
+        const dropZone = document.getElementById("dropZone");
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('dragover');
+            });
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) {
+                droppedFile = files[0];
+                document.getElementById("fileName").textContent = droppedFile.name;
+                document.getElementById("selectedFile").style.display = "flex";
+                document.getElementById("uploadBtn").disabled = false;
+            }
+        });
+    });
+
+    function showFileName() {
+        const input = document.getElementById("fileInput");
+        if (input.files.length > 0) {
+            droppedFile = null;
+            document.getElementById("fileName").textContent = input.files[0].name;
+            document.getElementById("selectedFile").style.display = "flex";
+            document.getElementById("uploadBtn").disabled = false;
+        }
+    }
+
+    function removeFile() {
+        droppedFile = null;
+        document.getElementById("fileInput").value = "";
+        document.getElementById("selectedFile").style.display = "none";
+        document.getElementById("uploadBtn").disabled = true;
+        document.getElementById("aiSection").classList.remove("show");
+    }
+
+    async function handleUpload(e) {
+        e.preventDefault();
+        const fileInput = document.getElementById("fileInput");
+        const file = droppedFile || fileInput.files[0];
+
+        if (!file) {
+            alert("Please select a file first.");
+            return;
+        }
+
+        const token = localStorage.getItem("token");
+        if (!token) return window.location.href = "index.html";
+
+        const uploadBtn = document.getElementById("uploadBtn");
+        const originalText = uploadBtn.innerHTML;
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading to Cloud...';
+
+        try {
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const response = await fetch('/api/files', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+
+            if (response.status === 401) return logout();
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Upload failed');
+
+            const category = data.file?.category || 'Other';
+            document.getElementById("detectedCategory").textContent = category;
+            document.getElementById("aiSection").classList.add("show");
+
+            alert(`File uploaded successfully!\n\nName: ${file.name}\nSize: ${(file.size / 1024).toFixed(2)} KB\nCategory: ${category}`);
+
+            droppedFile = null;
+            fileInput.value = "";
+            document.getElementById("selectedFile").style.display = "none";
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = originalText;
+            document.getElementById("aiSection").scrollIntoView({ behavior: "smooth" });
+
+        } catch (error) {
+            alert(error.message);
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = originalText;
+        }
+    }
+</script>
+</body>
+</html>

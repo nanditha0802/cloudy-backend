@@ -13,8 +13,8 @@ model User {
   email        String   @unique
   passwordHash String
   mfaEnabled   Boolean  @default(true)
-  storageQuota BigInt   @default(10737418240)
-  storageUsed  BigInt   @default(0)
+  storageQuota Float    @default(10737418240)
+  storageUsed  Float    @default(0)
   createdAt    DateTime @default(now())
 
   files      File[]
@@ -28,7 +28,7 @@ model File {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name       String
   mimeType   String
-  size       BigInt
+  size       Float
   category   String
   storageKey String
   url        String

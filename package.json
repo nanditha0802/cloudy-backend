@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
+    "build": "prisma generate && prisma db push --skip-generate",
     "start": "node server.js",
     "postinstall": "prisma generate"
   },
@@ -27,7 +28,7 @@
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "nodemailer": "^10.2.1",
-    "ws": "^8.23.0",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

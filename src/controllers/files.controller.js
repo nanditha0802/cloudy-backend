@@ -2,7 +2,7 @@ const prisma = require('../config/db');
 const cloudinary = require('../config/storage');
 
 function categorize(mime, name) {
-  const ext = name.split('.').pop().toLowerCase();
+  const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
   if (mime.startsWith('image/')) return 'Image';
   if (mime.startsWith('video/')) return 'Video';
   if (mime.startsWith('audio/')) return 'Audio';
@@ -24,9 +24,9 @@ async function uploadFile(req, res, next) {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
-    const size = BigInt(req.file.size);
-    const quota = BigInt(req.user.storageQuota);
-    const used = BigInt(req.user.storageUsed);
+    const size = Number(req.file.size);
+    const quota = Number(req.user.storageQuota);
+    const used = Number(req.user.storageUsed);
 
     if (used + size > quota) {
       return res.status(413).json({ error: 'Storage quota exceeded' });
@@ -111,9 +111,10 @@ async function deleteFile(req, res, next) {
     }
 
     await prisma.file.delete({ where: { id } });
+    const newUsed = Math.max(0, Number(req.user.storageUsed) - Number(file.size));
     await prisma.user.update({
       where: { id: req.user.id },
-      data: { storageUsed: { decrement: file.size } },
+      data: { storageUsed: newUsed },
     });
 
     res.json({ message: 'Deleted' });
